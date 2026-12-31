@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="googlebot" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1b1530">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Royal House Points</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* Layout: a great hall at night — gem hourglasses in a row, parent tools tucked behind a PIN. */
+:root{
+  --hall:#1b1530; --stone:#271f42; --stone-2:#332a55; --line:#463b70;
+  --parch:#f4ead4; --muted:#b2a8cf; --gold:#e6bb5c; --gold-dim:#a9853a;
+  --good:#5fd39a; --warn:#f08a7a;
+  --display:"Cinzel","Trajan Pro",Georgia,serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--hall);color:var(--parch);font-family:var(--body);font-size:16px;
+  background-image:radial-gradient(ellipse at 50% -10%,#3a2c66 0%,transparent 60%);
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{padding-inline:16px;padding-block:12px 24px;max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:16px;min-height:100%}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(1.3rem,3.4vw,2.2rem);letter-spacing:.06em;margin:0;color:var(--gold);text-wrap:balance}
+.sub{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{background:var(--stone-2);border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-weight:700;font-size:.9rem}
+.btn.gold{background:var(--gold);color:#2a1f05;border-color:var(--gold)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.hall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,24px);flex:1;align-items:end}
+@media (max-width:620px){.hall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kid{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;border-radius:18px;transition:transform .2s}
+.kid:hover{background:rgba(255,255,255,.03)}
+.kid:active{transform:scale(.98)}
+.score{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,5vw,3.2rem);font-variant-numeric:tabular-nums;color:var(--k);line-height:1;text-shadow:0 0 18px color-mix(in srgb,var(--k) 50%,transparent)}
+.unit{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.jar{position:relative;width:min(100%,130px);height:clamp(150px,40vh,400px);border-radius:60px 60px 22px 22px;
+  border:3px solid var(--gold-dim);background:rgba(10,6,24,.55);overflow:hidden;box-shadow:inset 0 0 24px rgba(0,0,0,.6)}
+.jar::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.10),transparent 30%,transparent 75%,rgba(255,255,255,.06));z-index:2;pointer-events:none}
+.fill{position:absolute;left:0;right:0;bottom:0;height:0;transition:height 1.2s cubic-bezier(.2,.8,.2,1);
+  background-color:var(--k);
+  background-image:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55) 0 2px,transparent 3px),
+    radial-gradient(circle at 50% 50%,rgba(0,0,0,.22) 0 5px,transparent 6px);
+  background-size:14px 14px,14px 14px;background-position:0 0,7px 7px;
+  box-shadow:0 -6px 18px color-mix(in srgb,var(--k) 70%,transparent)}
+.kid.pulse .jar{animation:glow 1.4s ease-out 2}
+@keyframes glow{50%{box-shadow:0 0 40px var(--k),inset 0 0 24px rgba(0,0,0,.6)}}
+.avatar{font-size:clamp(2rem,5vw,3rem);line-height:1;width:1.6em;height:1.6em;display:grid;place-items:center;border-radius:50%;
+  background:color-mix(in srgb,var(--k) 25%,var(--stone));border:3px solid var(--k)}
+.name{font-family:var(--display);font-weight:600;font-size:clamp(1rem,2.4vw,1.4rem);text-align:center;overflow-wrap:anywhere}
+.hint{text-align:center;color:var(--muted);font-size:.85rem}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0;align-self:center;line-height:1.5}
+
+/* sheets */
+.scrim{position:fixed;inset:0;background:rgba(5,3,14,.7);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:0 8px}
+@media (min-width:700px){.scrim{align-items:center}}
+.sheet{background:var(--stone);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:88%;overflow:auto;
+  padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+@media (min-width:700px){.sheet{border-radius:20px}}
+.sheet h2{font-family:var(--display);margin:0;font-size:1.3rem;color:var(--gold);display:flex;align-items:center;gap:10px}
+.sheet h3{margin:0;font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.tabs{display:flex;gap:6px;background:var(--hall);padding:4px;border-radius:12px}
+.tabs button{flex:1;padding:8px;border-radius:9px;font-weight:800}
+.tabs button[aria-pressed="true"]{background:var(--stone-2);color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:var(--stone-2);border:1px solid var(--line);
+  padding:12px;border-radius:12px;font-weight:700;min-height:52px}
+.chip .pts{font-variant-numeric:tabular-nums;color:var(--good);white-space:nowrap}
+.chip.spend .pts{color:var(--gold)}
+.chip:disabled{opacity:.35}
+.chip.neg .pts{color:var(--warn)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.pick button{font-size:1.8rem;padding:6px;border-radius:12px;background:var(--stone-2);border:2px solid transparent}
+.pick button[aria-pressed="true"]{border-color:var(--gold)}
+.swatch{height:48px;border-radius:12px;border:3px solid transparent;position:relative}
+.swatch[aria-pressed="true"]{border-color:var(--parch)}
+.swatch span{position:absolute;bottom:2px;left:0;right:0;font-size:.65rem;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
+input,select{font:inherit;color:var(--parch);background:var(--hall);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0}
+input:focus{outline:2px solid var(--gold)}
+.edit{display:grid;grid-template-columns:auto 1fr 76px auto;gap:6px;align-items:center}
+.edit input.em{width:3.2em;text-align:center}
+.del{color:var(--warn);font-weight:800;padding:8px}
+.log{display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.log div{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--hall);padding:8px 10px;border-radius:10px}
+.log .t{color:var(--muted);font-size:.75rem}
+.pin{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:280px;margin:0 auto}
+.pin button{font-size:1.5rem;font-weight:800;padding:14px;border-radius:14px;background:var(--stone-2)}
+.dots{display:flex;gap:12px;justify-content:center;font-size:1.4rem;letter-spacing:.2em;min-height:1.6em;color:var(--gold)}
+.err{color:var(--warn);text-align:center;min-height:1.2em;font-size:.9rem}
+.note{color:var(--muted);font-size:.85rem;line-height:1.45}
+
+/* celebration banner */
+.banner{position:fixed;left:50%;top:18%;transform:translate(-50%,0) scale(.8);opacity:0;pointer-events:none;z-index:30;
+  background:var(--stone);border:3px solid var(--k,var(--gold));border-radius:22px;padding:18px 28px;text-align:center;
+  box-shadow:0 0 60px color-mix(in srgb,var(--k,var(--gold)) 60%,transparent);transition:all .35s;max-width:calc(100% - 32px)}
+.banner.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.banner .big{font-family:var(--display);font-size:clamp(1.6rem,5vw,2.6rem);font-weight:800;color:var(--k,var(--gold))}
+.banner .what{font-size:1.1rem;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* parent mode: plain black-and-white controls */
+body.parent{--hall:#ffffff;--stone:#ffffff;--stone-2:#ffffff;--line:#111111;--parch:#111111;--muted:#555555;--gold:#111111;--gold-dim:#111111;--good:#111111;--warn:#111111;
+  --display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light;background-image:none}
+body.parent *{transition:none!important;animation:none!important;text-shadow:none!important}
+body.parent h1{letter-spacing:0;font-size:1.4rem}
+body.parent .btn.gold{color:#ffffff}
+body.parent .tabs{background:#eeeeee}
+body.parent .tabs button[aria-pressed="true"]{background:#111111;color:#ffffff}
+body.parent .chip{border-width:2px}
+body.parent .log div,body.parent input,body.parent select{background:#f4f4f4}
+body.parent .avatar{background:none!important;border:0!important}
+body.parent .scrim{background:rgba(0,0,0,.45)}
+body.parent .banner{box-shadow:0 4px 20px rgba(0,0,0,.25);border-color:#111111;--k:#111111}
+body.parent .hall{display:block;flex:0}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ptile{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid #111111;border-radius:12px;padding:18px 16px;
+  font-size:1.15rem;font-weight:800;text-align:left;background:#ffffff;color:#111111;min-width:0}
+.ptile:active{background:#111111;color:#ffffff}
+.ptile .n{overflow-wrap:anywhere;min-width:0}
+.ptile .p{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Royal House Points</h1>
+      <div class="sub" id="modeLabel">Great Hall</div>
+    </div>
+    <div class="tools" id="tools"></div>
+  </header>
+  <main class="hall" id="hall">
+    <div class="empty" id="loading">Opening the castle gates…</div>
+  </main>
+  <p class="hint" id="hint"></p>
+</div>
+<div class="banner" id="banner" aria-live="polite"><div class="big" id="bBig"></div><div class="what" id="bWhat"></div></div>
+<div id="sheetRoot"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+(function(){
+const AVATARS=["👸","🧚‍♀️","🦄","🧜‍♀️","🧝‍♀️","🐉","👑","🏰","🦋","🌈","🌟","🐱","🐴","🦊","🐰","🌸","🧙‍♀️","🐲","🦢","🍄"];
+const GEMS=[["Ruby","#e0475f"],["Sapphire","#4a7fe0"],["Emerald","#2fb67c"],["Amethyst","#a35ce0"],["Rose Quartz","#f07fb4"],["Topaz","#f2b33d"],["Aquamarine","#3fc6d6"],["Coral","#f2805a"],["Pearl","#d8d2e8"],["Jade","#7cc46b"]];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let db=null, settings=null, scores={}, log=[], firstLog=true;
+let unlocked=store.get("hp_unlocked")==="1";
+const isDisplay=()=>location.hash==="#display";
+if(isDisplay()) unlocked=false;
+
+/* ---------- family key: the private part of the link (?h=...) ---------- */
+const params=new URLSearchParams(location.search);
+let HOUSE=params.get("h")||store.get("hp_house");
+if(HOUSE && HOUSE.length<20) HOUSE=null;
+if(HOUSE) store.set("hp_house",HOUSE);
+
+/* ---------- sound (synthesized, no files) ---------- */
+let soundOn=store.get("hp_sound")!=="0";
+let actx=null;
+function unlockAudio(){
+  if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}}
+  if(actx.state==="suspended")actx.resume().catch(()=>{});
+}
+document.addEventListener("pointerdown",unlockAudio,{passive:true});
+document.addEventListener("keydown",unlockAudio);
+function tone(freq,at,dur,type,vol,slideTo){
+  const t=actx.currentTime+at,o=actx.createOscillator(),g=actx.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+0.05);
+}
+function playSound(kind,points){
+  if(!soundOn||!actx||actx.state!=="running")return;
+  try{
+    if(kind==="earn"){
+      const notes=points>=10?[784,988,1175,1568,1976]:[880,1109,1319];
+      notes.forEach((f,i)=>tone(f,i*0.09,0.5,"triangle",0.22));
+      const end=notes.length*0.09;
+      [2637,3136,3520].forEach((f,i)=>tone(f,end+i*0.06,0.35,"sine",0.06));
+    }else if(kind==="lose"){
+      tone(392,0,0.35,"triangle",0.25,370);
+      tone(330,0.4,0.7,"triangle",0.25,262);
+    }else{
+      tone(988,0,0.12,"square",0.08);
+      tone(1319,0.1,0.45,"square",0.08);
+      tone(2637,0.1,0.4,"sine",0.05);
+    }
+  }catch(e){}
+}
+
+function kidById(id){return (settings?.kids||[]).find(k=>k.id===id)}
+function setUnlocked(v){unlocked=v;store.set("hp_unlocked",v?"1":null);render()}
+
+/* ---------- render hall ---------- */
+function render(){
+  document.body.classList.toggle("parent",unlocked);
+  const tools=$("#tools");
+  tools.innerHTML = unlocked
+    ? `<button class="btn" id="tSnd"></button><button class="btn" id="tHist">History</button><button class="btn" id="tSet">Settings</button><button class="btn gold" id="tLock">Lock</button>`
+    : `<button class="btn" id="tSnd"></button><button class="btn" id="tFull">Full screen</button><button class="btn" id="tPar">Parent</button>`;
+  const ts=$("#tSnd");ts.textContent=soundOn?"Sound on":"Sound off";ts.setAttribute("aria-pressed",soundOn);
+  ts.onclick=()=>{soundOn=!soundOn;store.set("hp_sound",soundOn?"1":"0");render();if(soundOn)playSound("earn",5)};
+  if(unlocked){
+    $("#tHist").onclick=openHistory;$("#tSet").onclick=openSettings;$("#tLock").onclick=()=>setUnlocked(false);
+  }else{
+    $("#tPar").onclick=openPin;
+    $("#tFull").onclick=()=>{const el=document.documentElement;(el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>{});wake()};
+  }
+  $("#modeLabel").textContent = unlocked ? "Parent mode · tap a name" : "Great Hall";
+  $("#hint").textContent = settings ? (unlocked ? "" : "Tap your name to choose your picture and gem color.") : "";
+  const hall=$("#hall");
+  if(!settings){return}
+  const kids=settings.kids||[];
+  if(!kids.length){hall.innerHTML=`<div class="empty">No one in the hall yet. Tap <b>Parent</b>, then <b>Settings</b> to add your girls.</div>`;return}
+  if(unlocked){
+    hall.innerHTML=`<div class="plist">${kids.map(k=>`<button class="ptile" data-id="${esc(k.id)}"><span class="n">${esc(k.name)}</span><span class="p">${scores[k.id]||0} pts</span></button>`).join("")}</div>`;
+    hall.querySelectorAll(".ptile").forEach(b=>b.onclick=()=>openKid(b.dataset.id));
+    return;
+  }
+  const top=Math.max(0,...kids.map(k=>scores[k.id]||0));
+  const scale=Math.max(100,Math.ceil(top*1.15/50)*50);
+  hall.innerHTML=kids.map(k=>{
+    const p=scores[k.id]||0;
+    return `<button class="kid" data-id="${esc(k.id)}" style="--k:${esc(k.color||"#e6bb5c")}" aria-label="${esc(k.name)}, ${p} points">
+      <div class="score">${p}</div><div class="unit">points</div>
+      <div class="jar"><div class="fill" style="height:${Math.max(0,Math.min(100,p/scale*100))}%"></div></div>
+      <div class="avatar">${esc(k.avatar||"👑")}</div>
+      <div class="name">${esc(k.name)}</div></button>`}).join("");
+  hall.querySelectorAll(".kid").forEach(b=>b.onclick=()=>unlocked?openKid(b.dataset.id):openCustomize(b.dataset.id));
+}
+
+/* ---------- sheets ---------- */
+function sheet(html,onMount){
+  const root=$("#sheetRoot");
+  root.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
+  $("#scrim").onclick=e=>{if(e.target.id==="scrim")close()};
+  onMount&&onMount(root.querySelector(".sheet"));
+}
+function close(){$("#sheetRoot").innerHTML=""}
+
+function openPin(){
+  let entry="";
+  sheet(`<h2>Parent key</h2><p class="note" style="text-align:center;margin:0">Enter your PIN to award points.</p>
+    <div class="dots" id="dots"></div><div class="err" id="perr"></div>
+    <div class="pin">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(n=>n===""?"<span></span>":`<button data-n="${n}">${n}</button>`).join("")}</div>
+    <button class="btn" id="pc">Cancel</button>`,s=>{
+    const upd=()=>{$("#dots").textContent="●".repeat(entry.length)};
+    s.querySelectorAll(".pin button").forEach(b=>b.onclick=()=>{
+      const n=b.dataset.n;
+      if(n==="⌫"){entry=entry.slice(0,-1);upd();return}
+      entry+=n;upd();
+      const pin=String(settings?.pin||"1234");
+      if(entry.length>=pin.length){
+        if(entry===pin){close();setUnlocked(true)}
+        else{$("#perr").textContent="That's not the key. Try again.";entry="";setTimeout(upd,250)}
+      }
+    });
+    $("#pc").onclick=close;
+  });
+}
+
+function openCustomize(id){
+  const k=kidById(id);if(!k)return;
+  let av=k.avatar,col=k.color;
+  sheet(`<h2><span class="avatar" id="cav" style="--k:${esc(col)};font-size:1.6rem">${esc(av)}</span>${esc(k.name)}</h2>
+    <h3>Choose your picture</h3><div class="pick" id="avs">${AVATARS.map(a=>`<button data-a="${a}" aria-pressed="${a===av}">${a}</button>`).join("")}</div>
+    <h3>Choose your gem</h3><div class="grid" id="cols" style="grid-template-columns:repeat(auto-fill,minmax(90px,1fr))">${GEMS.map(([n,c])=>`<button class="swatch" data-c="${c}" style="background:${c}" aria-pressed="${c===col}"><span>${n}</span></button>`).join("")}</div>
+    <div class="row spread"><button class="btn" id="cc">Cancel</button><button class="btn gold" id="cs">Save</button></div>`,s=>{
+    const prev=()=>{const e=$("#cav");e.textContent=av;e.style.setProperty("--k",col)};
+    s.querySelectorAll("#avs button").forEach(b=>b.onclick=()=>{av=b.dataset.a;s.querySelectorAll("#avs button").forEach(x=>x.setAttribute("aria-pressed",x===b));prev()});
+    s.querySelectorAll("#cols button").forEach(b=>b.onclick=()=>{col=b.dataset.c;s.querySelectorAll("#cols button").forEach(x=>x.setAttribute("aria-pressed",x===b));prev()});
+    $("#cc").onclick=close;
+    $("#cs").onclick=async()=>{
+      const kids=settings.kids.map(x=>x.id===id?{...x,avatar:av,color:col}:x);
+      close();await saveSettings({kids});
+    };
+  });
+}
+
+function openKid(id){
+  const k=kidById(id);if(!k)return;
+  let tab="earn";
+  const draw=s=>{
+    const p=scores[id]||0;
+    const acts=settings.actions||[], rews=settings.rewards||[];
+    s.innerHTML=`<h2><span class="avatar" style="--k:${esc(k.color)};font-size:1.6rem">${esc(k.avatar)}</span>${esc(k.name)} · ${p} pts</h2>
+      <div class="tabs"><button data-t="earn" aria-pressed="${tab==="earn"}">Earn</button><button data-t="spend" aria-pressed="${tab==="spend"}">Spend</button></div>
+      ${tab==="earn"
+        ? `<div class="grid">${acts.map(a=>`<button class="chip ${a.points<0?"neg":""}" data-a="${esc(a.id)}"><span>${esc(a.icon||"")} ${esc(a.label)}</span><span class="pts">${a.points>0?"+":""}${a.points}</span></button>`).join("")||'<p class="note">No actions yet. Add some in Settings.</p>'}</div>
+           <h3>Custom amount</h3><div class="row"><input id="cAmt" type="number" inputmode="numeric" placeholder="Points" style="width:100px"><input id="cWhy" placeholder="What for?" style="flex:1"><button class="btn gold" id="cGo">Give</button></div>`
+        : `<div class="grid">${rews.map(r=>`<button class="chip spend" data-r="${esc(r.id)}" ${p<r.cost?"disabled":""}><span>${esc(r.icon||"")} ${esc(r.label)}</span><span class="pts">${r.cost}</span></button>`).join("")||'<p class="note">No rewards yet. Add some in Settings.</p>'}</div>
+           <p class="note">Grayed-out rewards need more points.</p>`}
+      <button class="btn" id="kc">Done</button>`;
+    s.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw(s)});
+    s.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{const a=acts.find(x=>x.id===b.dataset.a);close();await record(id,a.points,a.label,"earn")});
+    s.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const r=rews.find(x=>x.id===b.dataset.r);confirmSpend(id,r)});
+    const go=$("#cGo");if(go)go.onclick=async()=>{const n=parseInt($("#cAmt").value,10);if(!n)return;close();await record(id,n,$("#cWhy").value.trim()||(n>0?"Bonus":"Points removed"),"earn")};
+    $("#kc").onclick=close;
+  };
+  sheet("",draw);
+}
+function confirmSpend(id,r){
+  const k=kidById(id);
+  sheet(`<h2>Spend ${r.cost} points?</h2><p class="note" style="margin:0">${esc(k.name)} gets <b>${esc(r.label)}</b> and will have ${(scores[id]||0)-r.cost} points left.</p>
+    <div class="row spread"><button class="btn" id="sn">Not now</button><button class="btn gold" id="sy">Yes, spend</button></div>`,()=>{
+    $("#sn").onclick=()=>openKid(id);
+    $("#sy").onclick=async()=>{close();await record(id,-r.cost,r.label,"spend")};
+  });
+}
+
+function openHistory(){
+  const draw=s=>{
+    s.innerHTML=`<h2>Recent points</h2><div class="log">${log.map(e=>{const k=kidById(e.kid);
+      return `<div><span>${esc(k?.avatar||"")} <b>${esc(k?.name||"Removed")}</b> ${e.type==="spend"?"spent on":""} ${esc(e.label)}<br><span class="t">${new Date(e.at).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}</span></span>
+      <span class="row"><b style="color:${e.points<0?"var(--warn)":"var(--good)"}">${e.points>0?"+":""}${e.points}</b><button class="del" data-u="${esc(e._id)}" aria-label="Undo">Undo</button></span></div>`}).join("")||'<p class="note">Nothing yet.</p>'}</div>
+      <p class="note">Undo removes the entry and puts the points back how they were.</p><button class="btn" id="hc">Done</button>`;
+    s.querySelectorAll("[data-u]").forEach(b=>b.onclick=async()=>{await undo(b.dataset.u);draw(s)});
+    $("#hc").onclick=close;
+  };
+  sheet("",draw);
+}
+
+function openSettings(){
+  const d=JSON.parse(JSON.stringify({kids:settings.kids||[],actions:settings.actions||[],rewards:settings.rewards||[],pin:settings.pin||"1234"}));
+  const draw=s=>{
+    s.innerHTML=`<h2>Settings</h2>
+    <h3>Girls</h3>
+    ${d.kids.map((k,i)=>`<div class="edit" style="grid-template-columns:auto 1fr auto"><span class="avatar" style="--k:${esc(k.color)};font-size:1.3rem">${esc(k.avatar)}</span><input id="kn${i}" value="${esc(k.name)}" aria-label="Name"><button class="del" data-dk="${i}">Remove</button></div>`).join("")}
+    <button class="btn" id="ak">+ Add a girl</button>
+    <h3>Ways to earn</h3>
+    ${d.actions.map((a,i)=>`<div class="edit"><input class="em" id="ai${i}" value="${esc(a.icon)}" aria-label="Icon"><input id="al${i}" value="${esc(a.label)}" aria-label="Action"><input id="ap${i}" type="number" value="${a.points}" aria-label="Points"><button class="del" data-da="${i}">✕</button></div>`).join("")}
+    <button class="btn" id="aa">+ Add an action</button>
+    <p class="note" style="margin:0">Use a negative number for a point-loss action.</p>
+    <h3>Rewards</h3>
+    ${d.rewards.map((r,i)=>`<div class="edit"><input class="em" id="ri${i}" value="${esc(r.icon)}" aria-label="Icon"><input id="rl${i}" value="${esc(r.label)}" aria-label="Reward"><input id="rp${i}" type="number" value="${r.cost}" aria-label="Cost"><button class="del" data-dr="${i}">✕</button></div>`).join("")}
+    <button class="btn" id="ar">+ Add a reward</button>
+    <h3>Parent PIN</h3>
+    <input id="pinIn" inputmode="numeric" maxlength="8" value="${esc(d.pin)}" style="width:140px" aria-label="PIN">
+    <div class="err" id="serr"></div>
+    <div class="row spread"><button class="btn" id="sc">Cancel</button><button class="btn gold" id="ss">Save changes</button></div>`;
+    const pull=()=>{
+      d.kids.forEach((k,i)=>k.name=$("#kn"+i).value);
+      d.actions.forEach((a,i)=>{a.icon=$("#ai"+i).value;a.label=$("#al"+i).value;a.points=parseInt($("#ap"+i).value,10)||0});
+      d.rewards.forEach((r,i)=>{r.icon=$("#ri"+i).value;r.label=$("#rl"+i).value;r.cost=Math.abs(parseInt($("#rp"+i).value,10)||0)});
+      d.pin=$("#pinIn").value.replace(/\D/g,"");
+    };
+    $("#ak").onclick=()=>{pull();const g=GEMS[d.kids.length%GEMS.length];d.kids.push({id:uid(),name:"New princess",avatar:AVATARS[d.kids.length%AVATARS.length],color:g[1]});draw(s)};
+    $("#aa").onclick=()=>{pull();d.actions.push({id:uid(),icon:"⭐",label:"",points:5});draw(s)};
+    $("#ar").onclick=()=>{pull();d.rewards.push({id:uid(),icon:"🎁",label:"",cost:50});draw(s)};
+    s.querySelectorAll("[data-dk]").forEach(b=>b.onclick=()=>{pull();d.kids.splice(+b.dataset.dk,1);draw(s)});
+    s.querySelectorAll("[data-da]").forEach(b=>b.onclick=()=>{pull();d.actions.splice(+b.dataset.da,1);draw(s)});
+    s.querySelectorAll("[data-dr]").forEach(b=>b.onclick=()=>{pull();d.rewards.splice(+b.dataset.dr,1);draw(s)});
+    $("#sc").onclick=close;
+    $("#ss").onclick=async()=>{
+      pull();
+      if(d.pin.length<4){$("#serr").textContent="The PIN needs at least 4 digits.";return}
+      d.kids=d.kids.filter(k=>k.name.trim());d.actions=d.actions.filter(a=>a.label.trim());d.rewards=d.rewards.filter(r=>r.label.trim());
+      close();await saveSettings(d);
+    };
+  };
+  sheet("",draw);
+}
+
+/* ---------- data (Firebase Firestore, under houses/<family key>) ---------- */
+async function saveSettings(patch){
+  if(!db)return;
+  const next={...settings,...patch};settings=next;render();
+  try{await db.doc("house/settings").set(next)}catch(e){toast("Couldn't save. Check your connection and try again.")}
+}
+async function record(kid,points,label,type){
+  if(!db)return;
+  const total=(scores[kid]||0)+points;
+  try{
+    await db.doc("house/scores").set({...scores,[kid]:total});
+    await db.collection("log").add({kid,points,label,type,at:Date.now()});
+  }catch(e){toast("Couldn't save those points. Try again.")}
+}
+async function undo(entryId){
+  const e=log.find(x=>x._id===entryId);if(!e)return;
+  try{
+    await db.doc("house/scores").set({...scores,[e.kid]:(scores[e.kid]||0)-e.points});
+    await db.collection("log").doc(entryId).delete();
+  }catch(err){toast("Couldn't undo. Try again.")}
+}
+let tTimer;
+function toast(msg,kid){
+  const b=$("#banner");
+  b.style.setProperty("--k",kid?.color||"var(--gold)");
+  $("#bBig").textContent=kid?msg.big:"";
+  $("#bWhat").textContent=kid?msg.what:msg;
+  b.classList.add("show");clearTimeout(tTimer);tTimer=setTimeout(()=>b.classList.remove("show"),3800);
+}
+function celebrate(e){
+  const k=kidById(e.kid);if(!k)return;
+  playSound(e.type==="spend"?"spend":(e.points<0?"lose":"earn"),e.points);
+  toast(e.type==="spend"
+    ? {big:`${k.avatar} ${k.name}`,what:`spent ${-e.points} points on ${e.label}!`}
+    : {big:`${e.points>0?"+":""}${e.points} for ${k.name}!`,what:`${k.avatar} ${e.label}`},k);
+  const el=document.querySelector(`.kid[data-id="${CSS.escape(e.kid)}"]`);
+  if(el&&e.points>0){el.classList.remove("pulse");void el.offsetWidth;el.classList.add("pulse")}
+}
+
+let wakeLock=null;
+async function wake(){try{if(!wakeLock||wakeLock.released)wakeLock=await navigator.wakeLock?.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wake()});
+
+function stop(msg){$("#hall").innerHTML=`<div class="empty">${msg}</div>`}
+
+/* One-time move of existing data: a setup link ending in #import=... fills an empty house. */
+async function maybeImport(){
+  if(!location.hash.startsWith("#import="))return;
+  const raw=location.hash.slice(8);
+  history.replaceState(null,"",location.pathname+location.search);
+  try{
+    const b64=raw.replace(/-/g,"+").replace(/_/g,"/");
+    const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+    const data=JSON.parse(new TextDecoder().decode(bytes));
+    const existing=await db.doc("house/settings").get();
+    if(existing.exists){toast("This board is already set up, so nothing was imported.");return}
+    await db.doc("house/settings").set(data.settings);
+    await db.doc("house/scores").set(data.scores||{});
+    toast("Your points board moved over. Welcome back!");
+  }catch(e){toast("The setup link didn't work. Ask for a new one.")}
+}
+
+async function start(){
+  wake();
+  const cfg=window.FIREBASE_CONFIG;
+  if(!cfg||!cfg.apiKey||String(cfg.apiKey).startsWith("PASTE")){stop("The points book isn't connected yet. Add the Firebase settings to <b>firebase-config.js</b>.");return}
+  if(!HOUSE){stop("Open this page with your family link (the one that ends in <b>?h=</b> and a long code).");return}
+  try{
+    firebase.initializeApp(cfg);
+    const base=firebase.firestore().collection("houses").doc(HOUSE);
+    const ref=p=>{const [c,d]=p.split("/");return base.collection(c).doc(d)};
+    db={doc:ref,collection:p=>base.collection(p)};
+  }catch(e){stop("The points book couldn't connect. Check the Firebase settings.");return}
+  await maybeImport();
+  const fail=()=>stop("The points book couldn't load. Check the internet connection, then reload the page.");
+  db.doc("house/settings").onSnapshot(s=>{settings=s.exists?s.data():{kids:[],actions:[],rewards:[],pin:"1234"};render()},fail);
+  db.doc("house/scores").onSnapshot(s=>{scores={...(s.exists?s.data():{})};render()},fail);
+  db.collection("log").orderBy("at","desc").limit(40).onSnapshot(s=>{
+    const fresh=s.docs.map(d=>({...d.data(),_id:d.id}));
+    if(!firstLog){
+      s.docChanges().filter(c=>c.type==="added").forEach(c=>{const e=c.doc.data();if(Date.now()-e.at<60000)celebrate(e)});
+    }
+    firstLog=false;log=fresh;
+  },()=>{});
+}
+window.addEventListener("hashchange",()=>{if(isDisplay()&&unlocked)setUnlocked(false)});
+render();start();
+})();
+</script>
+</body>
+</html>

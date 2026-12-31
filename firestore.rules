@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each family's board lives under houses/<long private key>.
+    // The list of houses can't be browsed, so only someone with the full link can read or write.
+    match /houses/{house}/{rest=**} {
+      allow read, write: if house.size() >= 20;
+    }
+  }
+}
